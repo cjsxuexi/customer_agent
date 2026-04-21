@@ -1,0 +1,17 @@
+{
+	"extends": "@roo-code/config-typescript/base.json",
+	"compilerOptions": {
+		"types": ["vitest/globals"],
+		"sourceMap": true,  // 必须开启，生成 .map 文件
+		"outDir": "./dist", // 编译输出目录
+		"target": "ES2023", // 设置TypeScript 版本，不设置默认为"ES2022"
+		"jsx": "react-jsx",
+		"jsxImportSource": "react",
+		"baseUrl": ".",
+		"paths": {
+			"@/*": ["src/*"]
+		}
+	},
+	"include": ["src", "*.config.ts"],
+	"exclude": ["node_modules"]
+}

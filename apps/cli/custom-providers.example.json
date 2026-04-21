@@ -1,0 +1,43 @@
+{
+  "version": "1.0",
+  "globalApiKey": "${SILICONFLOW_API_KEY}",
+  "providers": [
+    {
+      "id": "siliconflow",
+      "name": "SiliconFlow (硅基流动)",
+      "format": "openai",
+      "baseUrl": "https://api.siliconflow.cn/v1",
+      "defaultModel": "deepseek-ai/DeepSeek-V3",
+      "models": [
+        "deepseek-ai/DeepSeek-V3",
+        "deepseek-ai/DeepSeek-R1",
+        "Qwen/Qwen2.5-72B-Instruct",
+        "meta-llama/Llama-3.3-70B-Instruct"
+      ],
+      "streamingEnabled": true
+    },
+    {
+      "id": "siliconflow-anthropic",
+      "name": "SiliconFlow (Anthropic格式)",
+      "format": "anthropic",
+      "baseUrl": "https://api.siliconflow.cn/v1",
+      "defaultModel": "Pro/zai-org/GLM-4.7",
+      "models": [
+        "Pro/zai-org/GLM-4.7",
+        "deepseek-ai/DeepSeek-V3",
+        "deepseek-ai/DeepSeek-R1"
+      ]
+    },
+    {
+      "id": "siliconflow-r1",
+      "name": "SiliconFlow (DeepSeek-R1专用)",
+      "format": "openai",
+      "baseUrl": "https://api.siliconflow.cn/v1",
+      "defaultModel": "deepseek-ai/DeepSeek-R1",
+      "models": [
+        "deepseek-ai/DeepSeek-R1"
+      ],
+      "streamingEnabled": true
+    }
+  ]
+}
