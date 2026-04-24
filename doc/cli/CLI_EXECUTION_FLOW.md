@@ -2,7 +2,7 @@
 
 > 命令示例：`npx tsx src/index.ts "你好" --provider siliconflow --print`
 
-***
+---
 
 ## 一、整体架构概览
 
@@ -115,7 +115,7 @@
 结束
 ```
 
-***
+---
 
 ## 三、详细执行步骤
 
@@ -139,12 +139,12 @@ program
 
 // 定义主命令选项
 program
-  .argument("[prompt]", "Your prompt")
-  .option("--prompt-file <path>", "Read prompt from a file")
-  .option("--session-id <session-id>", "Resume a specific task by session ID")
-  .option("-p, --print", "Print response and exit", false)
-  .option("--output-format <format>", 'Output format: "text", "json", or "stream-json"', "text")
-  .action(run)  // ← 绑定 run 处理函数
+	.argument("[prompt]", "Your prompt")
+	.option("--prompt-file <path>", "Read prompt from a file")
+	.option("--session-id <session-id>", "Resume a specific task by session ID")
+	.option("-p, --print", "Print response and exit", false)
+	.option("--output-format <format>", 'Output format: "text", "json", or "stream-json"', "text")
+	.action(run) // ← 绑定 run 处理函数
 
 // 其他子命令: list, auth, upgrade
 program.command("list")
@@ -156,33 +156,33 @@ program.parse()
 
 **处理的命令行选项**:
 
-| 选项 | 说明 |
-|------|------|
-| `[prompt]` | 位置参数，作为用户 prompt |
-| `--prompt-file` | 从文件读取 prompt |
-| `--create-with-session-id` | 创建带指定 session ID 的新任务 |
-| `--session-id` | 恢复指定 session ID 的任务 |
-| `--continue` / `-c` | 恢复最近的任务 |
-| `--workspace` / `-w` | 工作区路径 |
-| `--print` / `-p` | 非交互模式，输出后退出 |
-| `--stdin-prompt-stream` | 从 stdin 读取 NDJSON 命令流 |
-| `--signal-only-exit` | 仅在收到信号时退出 |
-| `--extension` / `-e` | 扩展包路径 |
-| `--debug` / `-d` | 调试模式 |
-| `--require-approval` / `-a` | 需要手动批准操作 |
-| `--api-key` / `-k` | API 密钥 |
-| `--provider` | API 提供商 |
-| `--model` / `-m` | 模型名称 |
-| `--mode` | 运行模式 |
-| `--terminal-shell` | Shell 路径 |
-| `--reasoning-effort` / `-r` | 推理努力级别 |
-| `--consecutive-mistake-limit` | 连续错误限制 |
-| `--exit-on-error` | API 请求错误时退出 |
-| `--ephemeral` | 不持久化状态运行 |
-| `--oneshot` | 任务完成后退出 |
-| `--output-format` | 输出格式：text / json / stream-json |
+| 选项                          | 说明                                |
+| ----------------------------- | ----------------------------------- |
+| `[prompt]`                    | 位置参数，作为用户 prompt           |
+| `--prompt-file`               | 从文件读取 prompt                   |
+| `--create-with-session-id`    | 创建带指定 session ID 的新任务      |
+| `--session-id`                | 恢复指定 session ID 的任务          |
+| `--continue` / `-c`           | 恢复最近的任务                      |
+| `--workspace` / `-w`          | 工作区路径                          |
+| `--print` / `-p`              | 非交互模式，输出后退出              |
+| `--stdin-prompt-stream`       | 从 stdin 读取 NDJSON 命令流         |
+| `--signal-only-exit`          | 仅在收到信号时退出                  |
+| `--extension` / `-e`          | 扩展包路径                          |
+| `--debug` / `-d`              | 调试模式                            |
+| `--require-approval` / `-a`   | 需要手动批准操作                    |
+| `--api-key` / `-k`            | API 密钥                            |
+| `--provider`                  | API 提供商                          |
+| `--model` / `-m`              | 模型名称                            |
+| `--mode`                      | 运行模式                            |
+| `--terminal-shell`            | Shell 路径                          |
+| `--reasoning-effort` / `-r`   | 推理努力级别                        |
+| `--consecutive-mistake-limit` | 连续错误限制                        |
+| `--exit-on-error`             | API 请求错误时退出                  |
+| `--ephemeral`                 | 不持久化状态运行                    |
+| `--oneshot`                   | 任务完成后退出                      |
+| `--output-format`             | 输出格式：text / json / stream-json |
 
-***
+---
 
 ### 步骤 2: 参数解析与验证
 
@@ -193,19 +193,22 @@ program.parse()
 1. **初始化日志**: CLI 模式下使用空日志函数
 
 2. **处理 prompt 来源**:
-   - 优先级：命令行参数 > prompt 文件
-   - 如果指定了 `--prompt-file`，验证文件存在后读取内容
+
+    - 优先级：命令行参数 > prompt 文件
+    - 如果指定了 `--prompt-file`，验证文件存在后读取内容
 
 3. **会话参数解析**:
-   - `requestedSessionId`: 从 `--session-id` 获取
-   - `requestedCreateSessionId`: 从 `--create-with-session-id` 获取
-   - `shouldContinueSession`: 从 `--continue` 获取
-   - `isResumeRequested`: 是否需要恢复会话
+
+    - `requestedSessionId`: 从 `--session-id` 获取
+    - `requestedCreateSessionId`: 从 `--create-with-session-id` 获取
+    - `shouldContinueSession`: 从 `--continue` 获取
+    - `isResumeRequested`: 是否需要恢复会话
 
 4. **参数互斥性验证**:
-   - `--create-with-session-id` 不能与 `--session-id`/`--continue` 共用
-   - `--session-id` 不能与 `--continue` 共用
-   - 恢复会话时不能提供 prompt
+
+    - `--create-with-session-id` 不能与 `--session-id`/`--continue` 共用
+    - `--session-id` 不能与 `--continue` 共用
+    - 恢复会话时不能提供 prompt
 
 5. **UUID 格式验证**: session ID 必须为有效 UUID
 
@@ -213,40 +216,40 @@ program.parse()
 
 ```typescript
 export async function run(promptArg: string | undefined, flagOptions: FlagOptions) {
-  setLogger({ info: () => {}, warn: () => {}, error: () => {}, debug: () => {} })
+	setLogger({ info: () => {}, warn: () => {}, error: () => {}, debug: () => {} })
 
-  let prompt = promptArg
-  if (flagOptions.promptFile) {
-    prompt = fs.readFileSync(flagOptions.promptFile, "utf-8")
-  }
-  
-  // 3. 会话相关参数解析
-  const requestedSessionId = flagOptions.sessionId?.trim()
-  const requestedCreateSessionId = flagOptions.createWithSessionId?.trim()
-  const shouldContinueSession = flagOptions.continue
-  const isResumeRequested = Boolean(requestedSessionId || shouldContinueSession)
+	let prompt = promptArg
+	if (flagOptions.promptFile) {
+		prompt = fs.readFileSync(flagOptions.promptFile, "utf-8")
+	}
 
-  // 参数互斥性验证
-  if (requestedCreateSessionId && isResumeRequested) {
-    console.error("[CLI] Error: cannot use --create-with-session-id with --session-id/--continue")
-    process.exit(1)
-  }
+	// 3. 会话相关参数解析
+	const requestedSessionId = flagOptions.sessionId?.trim()
+	const requestedCreateSessionId = flagOptions.createWithSessionId?.trim()
+	const shouldContinueSession = flagOptions.continue
+	const isResumeRequested = Boolean(requestedSessionId || shouldContinueSession)
 
-  if (isResumeRequested && prompt) {
-    console.error("[CLI] Error: cannot use prompt or --prompt-file with --session-id/--continue")
-    process.exit(1)
-  }
+	// 参数互斥性验证
+	if (requestedCreateSessionId && isResumeRequested) {
+		console.error("[CLI] Error: cannot use --create-with-session-id with --session-id/--continue")
+		process.exit(1)
+	}
+
+	if (isResumeRequested && prompt) {
+		console.error("[CLI] Error: cannot use prompt or --prompt-file with --session-id/--continue")
+		process.exit(1)
+	}
 }
 ```
 
 **关键方法调用**:
 
-| 方法                  | 作用                         |
-| --------------------- | -------------------------- |
-| `setLogger()`         | 设置日志记录器（CLI 模式下静默）      |
-| `fs.existsSync()`     | 检查 prompt 文件是否存在          |
-| `fs.readFileSync()`   | 读取 --prompt-file 指定的文件     |
-| `isValidSessionId()`  | 验证 session ID 是否为有效 UUID   |
+| 方法                 | 作用                             |
+| -------------------- | -------------------------------- |
+| `setLogger()`        | 设置日志记录器（CLI 模式下静默） |
+| `fs.existsSync()`    | 检查 prompt 文件是否存在         |
+| `fs.readFileSync()`  | 读取 --prompt-file 指定的文件    |
+| `isValidSessionId()` | 验证 session ID 是否为有效 UUID  |
 
 **边界注意事项**:
 
@@ -255,7 +258,7 @@ export async function run(promptArg: string | undefined, flagOptions: FlagOption
 - 恢复会话时不能同时提供 prompt
 - `--create-with-session-id` 和 `--session-id` 都需要有效的 UUID 格式
 
-***
+---
 
 ### 步骤 3: 配置解析与 Provider 设置
 
@@ -266,18 +269,20 @@ export async function run(promptArg: string | undefined, flagOptions: FlagOption
 1. **加载认证和设置**: 从存储加载 Roo token 和用户设置
 
 2. **确定 TUI 模式**:
-   - TUI 需要 stdin 和 stdout 都是 TTY
-   - `--print` 标志强制非交互模式
+
+    - TUI 需要 stdin 和 stdout 都是 TTY
+    - `--print` 标志强制非交互模式
 
 3. **确定有效配置值**（优先级: CLI flags > settings file > DEFAULT_FLAGS）:
-   - `effectiveMode`: 运行模式
-   - `effectiveModel`: 模型名称
-   - `effectiveReasoningEffort`: 推理努力级别
-   - `effectiveProvider`: API 提供商
-   - `effectiveWorkspacePath`: 工作区路径
-   - `effectiveRequireApproval`: 是否需要手动批准
-   - `effectiveExitOnComplete`: 任务完成后是否退出
-   - `effectiveConsecutiveMistakeLimit`: 连续错误限制
+
+    - `effectiveMode`: 运行模式
+    - `effectiveModel`: 模型名称
+    - `effectiveReasoningEffort`: 推理努力级别
+    - `effectiveProvider`: API 提供商
+    - `effectiveWorkspacePath`: 工作区路径
+    - `effectiveRequireApproval`: 是否需要手动批准
+    - `effectiveExitOnComplete`: 任务完成后是否退出
+    - `effectiveConsecutiveMistakeLimit`: 连续错误限制
 
 4. **验证终端 Shell 路径**（如果指定了 `--terminal-shell`）
 
@@ -410,15 +415,16 @@ if (extensionHostOptions.provider === "roo") {
 
 // Provider 验证
 if (!isSupportedProvider(extensionHostOptions.provider) && !isCustomProviderFlag) {
-  console.error(`[CLI] Error: Invalid provider: ${extensionHostOptions.provider}`)
-  process.exit(1)
+	console.error(`[CLI] Error: Invalid provider: ${extensionHostOptions.provider}`)
+	process.exit(1)
 }
 
 // API Key 解析
 if (isCustomProviderFlag && customProviderConfig) {
-  extensionHostOptions.apiKey = flagOptions.apiKey ?? expandEnvVars(customProviderConfig.apiKey ?? "")
+	extensionHostOptions.apiKey = flagOptions.apiKey ?? expandEnvVars(customProviderConfig.apiKey ?? "")
 } else {
-  extensionHostOptions.apiKey = extensionHostOptions.apiKey || flagOptions.apiKey || getApiKeyFromEnv(extensionHostOptions.provider)
+	extensionHostOptions.apiKey =
+		extensionHostOptions.apiKey || flagOptions.apiKey || getApiKeyFromEnv(extensionHostOptions.provider)
 }
 
 // 验证 API Key 存在
@@ -428,7 +434,7 @@ if (!extensionHostOptions.apiKey) {
 }
 ```
 
-***
+---
 
 ### 步骤 4: 输出格式验证与最终验证
 
@@ -444,20 +450,20 @@ if (!extensionHostOptions.apiKey) {
 
 4. **stdinPromptStream 互斥验证**:
 
-| 验证条件 | 说明 |
-|---------|------|
-| `--stdin-prompt-stream` + `--print` | stdin 模式需要 print 模式 |
-| `--signal-only-exit` + `--stdin-prompt-stream` | signal-only-exit 需要 stdin 模式 |
-| `--stdin-prompt-stream` + `outputFormat !== stream-json` | stdin 模式需要 stream-json 格式 |
-| `--stdin-prompt-stream` + stdin.isTTY | stdin 模式需要 piped stdin（非 TTY） |
-| `--stdin-prompt-stream` + prompt | stdin 模式不能与 prompt 共用 |
-| `--stdin-prompt-stream` + `--create-with-session-id` | stdin 模式不支持该选项 |
+| 验证条件                                                 | 说明                                 |
+| -------------------------------------------------------- | ------------------------------------ |
+| `--stdin-prompt-stream` + `--print`                      | stdin 模式需要 print 模式            |
+| `--signal-only-exit` + `--stdin-prompt-stream`           | signal-only-exit 需要 stdin 模式     |
+| `--stdin-prompt-stream` + `outputFormat !== stream-json` | stdin 模式需要 stream-json 格式      |
+| `--stdin-prompt-stream` + stdin.isTTY                    | stdin 模式需要 piped stdin（非 TTY） |
+| `--stdin-prompt-stream` + prompt                         | stdin 模式不能与 prompt 共用         |
+| `--stdin-prompt-stream` + `--create-with-session-id`     | stdin 模式不支持该选项               |
 
 5. **恢复会话 ID 解析**: 调用 `resolveWorkspaceResumeSessionId()` 解析
 
 6. **非 TUI 模式 prompt 验证**:
-   - 必须提供 prompt、stdinPromptStream 或恢复会话
-   - 若无 TTY 支持且未指定 --print，显示警告并回退到 print 模式
+    - 必须提供 prompt、stdinPromptStream 或恢复会话
+    - 若无 TTY 支持且未指定 --print，显示警告并回退到 print 模式
 
 **核心代码**:
 
@@ -567,7 +573,7 @@ if (!isTuiEnabled) {
 - 工作区路径必须存在
 - 验证 reasoningEffort 有效性
 
-***
+---
 
 ### 步骤 5: ExtensionHost 初始化与激活
 
@@ -580,10 +586,10 @@ constructor(options: ExtensionHostOptions) {
 	super()
 
 	this.options = options
-	
+
 	// 保存之前的 CLI runtime 环境变量
 	this.previousCliRuntimeEnv = process.env.ROO_CLI_RUNTIME
-	
+
 	// 标记 CLI 运行时环境
 	process.env.ROO_CLI_RUNTIME = "1"
 
@@ -791,17 +797,17 @@ public markWebviewReady(): void {
 
 **关键方法调用**:
 
-| 方法 | 作用 |
-|------|------|
-| `setupQuietMode()` | 抑制 console 输出，避免干扰 TUI |
-| `new ExtensionClient()` | 创建扩展客户端，处理消息和状态 |
-| `new OutputManager()` | 管理 CLI 输出和流式输出 |
-| `new PromptManager()` | 处理用户输入提示 |
-| `new AskDispatcher()` | 分发处理各种 Ask 类型 |
-| `setDebugLogEnabled()` | 启用调试日志 |
-| `createVSCodeAPI()` | 创建 VSCode API Mock |
+| 方法                    | 作用                            |
+| ----------------------- | ------------------------------- |
+| `setupQuietMode()`      | 抑制 console 输出，避免干扰 TUI |
+| `new ExtensionClient()` | 创建扩展客户端，处理消息和状态  |
+| `new OutputManager()`   | 管理 CLI 输出和流式输出         |
+| `new PromptManager()`   | 处理用户输入提示                |
+| `new AskDispatcher()`   | 分发处理各种 Ask 类型           |
+| `setDebugLogEnabled()`  | 启用调试日志                    |
+| `createVSCodeAPI()`     | 创建 VSCode API Mock            |
 
-***
+---
 
 ### 步骤 6: 任务执行
 
@@ -867,7 +873,7 @@ if (isTuiEnabled) {
 	try {
     // 激活 ExtensionHost
 		await host.activate()
-		
+
 		// Roo provider 模型预热
 		if (extensionHostOptions.provider === "roo") {
 			try {
@@ -922,13 +928,13 @@ if (useStdinPromptStream) {
 
 **任务执行方法**:
 
-| 方法 | 作用 |
-|------|------|
-| `host.runTask(prompt, taskId)` | 创建新任务 |
-| `host.resumeTask(sessionId)` | 恢复已有任务 |
-| `warmRooModels(host)` | 预热 Roo provider 模型列表 |
+| 方法                           | 作用                       |
+| ------------------------------ | -------------------------- |
+| `host.runTask(prompt, taskId)` | 创建新任务                 |
+| `host.resumeTask(sessionId)`   | 恢复已有任务               |
+| `warmRooModels(host)`          | 预热 Roo provider 模型列表 |
 
-***
+---
 
 ### 步骤 7: 输出处理
 
@@ -937,6 +943,7 @@ if (useStdinPromptStream) {
 #### 7.1 OutputManager
 
 负责处理 CLI 文本输出，包括：
+
 - 消息输出
 - 流式输出跟踪
 - 完成结果输出
@@ -956,13 +963,14 @@ jsonEmitter.attachToClient(host.client)
 ```
 
 输出事件类型包括：
+
 - `text`: 文本内容
 - `tool`: 工具调用
 - `result`: 最终结果
 - `error`: 错误信息
 - `status`: 状态更新
 
-***
+---
 
 ### 步骤 8: 清理与退出
 
@@ -977,7 +985,7 @@ async function shutdown(signal: string, exitCode: number): Promise<void> {
 	}
 
 	isShuttingDown = true
-	
+
 	// 移除事件监听
 	process.off("SIGINT", onSigint)
 	process.off("SIGTERM", onSigterm)
@@ -1072,7 +1080,7 @@ const parkUntilSignal = async (reason: string): Promise<never> => {
 		console.error(`[CLI] ${reason} (--signal-only-exit active; waiting for SIGINT/SIGTERM).`)
 	}
 
-	await new Promise<void>(() => {})  // 永远等待
+	await new Promise<void>(() => {}) // 永远等待
 	throw new Error("unreachable")
 }
 
@@ -1082,7 +1090,7 @@ if (signalOnlyExit) {
 }
 ```
 
-***
+---
 
 ## 四、关键组件说明
 
@@ -1091,6 +1099,7 @@ if (signalOnlyExit) {
 **文件**: [apps/cli/src/agent/extension-client.ts](file:///d:/artificialIntelligenceProjects/Roo-Code-main/apps/cli/src/agent/extension-client.ts)
 
 作为 agent 循环状态的单一数据源，负责：
+
 - 消息处理和状态检测
 - 任务完成检测
 - 等待输入检测
@@ -1100,6 +1109,7 @@ if (signalOnlyExit) {
 **文件**: [apps/cli/src/agent/output-manager.ts](file:///d:/artificialIntelligenceProjects/Roo-Code-main/apps/cli/src/agent/output-manager.ts)
 
 处理所有 CLI 输出和流式输出：
+
 - 使用 Observable 模式进行流跟踪
 - 消息输出格式化
 - 完成结果输出
@@ -1109,6 +1119,7 @@ if (signalOnlyExit) {
 **文件**: [apps/cli/src/agent/prompt-manager.ts](file:///d:/artificialIntelligenceProjects/Roo-Code-main/apps/cli/src/agent/prompt-manager.ts)
 
 处理所有用户输入收集：
+
 - readline 输入
 - yes/no 提示
 - 定时提示
@@ -1118,10 +1129,11 @@ if (signalOnlyExit) {
 **文件**: [apps/cli/src/agent/ask-dispatcher.ts](file:///d:/artificialIntelligenceProjects/Roo-Code-main/apps/cli/src/agent/ask-dispatcher.ts)
 
 分发处理各种 Ask 类型：
+
 - 使用类型守卫（isIdleAsk, isInteractiveAsk 等）
 - 路由 asks 到适当的处理器
 
-***
+---
 
 ## 五、边界注意事项
 

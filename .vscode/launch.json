@@ -24,6 +24,75 @@
 				"group": "tasks",
 				"order": 1
 			}
+		},
+		{
+			"name": "Debug CLI (tsx)",
+			"type": "node",
+			"request": "launch",
+			"runtimeExecutable": "npx",
+			"runtimeArgs": ["tsx", "--inspect-brk"],
+			"args": ["${workspaceFolder}/apps/cli/src/index.ts"],
+			"env": {
+				"ROO_AUTH_BASE_URL": "https://app.roocode.com",
+				"ROO_SDK_BASE_URL": "https://cloud-api.roocode.com",
+				"ROO_CODE_PROVIDER_URL": "https://api.roocode.com/proxy"
+			},
+			"console": "integratedTerminal",
+			"internalConsoleOptions": "neverOpen",
+			"skipFiles": ["<node_internals>/**"],
+			"sourceMaps": true,
+			"sourceMapPathOverrides": {
+				"${workspaceFolder}/apps/cli/src/*": "${workspaceFolder}/apps/cli/src/*"
+			},
+			"resolveSourceMapLocations": ["${workspaceFolder}/**", "!**/node_modules/**"],
+			"presentation": {
+				"hidden": false,
+				"group": "cli",
+				"order": 1
+			}
+		},
+		{
+			"name": "Debug CLI with Prompt",
+			"type": "node",
+			"request": "launch",
+			"runtimeExecutable": "npx",
+			"runtimeArgs": ["tsx", "--inspect-brk"],
+			"args": ["${workspaceFolder}/apps/cli/src/index.ts", "--print", "--provider", "roo", "hello"],
+			"env": {
+				"ROO_AUTH_BASE_URL": "https://app.roocode.com",
+				"ROO_SDK_BASE_URL": "https://cloud-api.roocode.com",
+				"ROO_CODE_PROVIDER_URL": "https://api.roocode.com/proxy"
+			},
+			"console": "integratedTerminal",
+			"internalConsoleOptions": "neverOpen",
+			"skipFiles": ["<node_internals>/**"],
+			"sourceMaps": true,
+			"sourceMapPathOverrides": {
+				"${workspaceFolder}/apps/cli/src/*": "${workspaceFolder}/apps/cli/src/*"
+			},
+			"resolveSourceMapLocations": ["${workspaceFolder}/**", "!**/node_modules/**"],
+			"presentation": {
+				"hidden": false,
+				"group": "cli",
+				"order": 2
+			}
+		},
+		{
+			"name": "Debug CLI Tests",
+			"type": "node",
+			"request": "launch",
+			"program": "${workspaceFolder}/node_modules/vitest/vitest.mjs",
+			"args": ["run", "--reporter=verbose"],
+			"cwd": "${workspaceFolder}/apps/cli",
+			"console": "integratedTerminal",
+			"internalConsoleOptions": "neverOpen",
+			"sourceMaps": true,
+			"resolveSourceMapLocations": ["${workspaceFolder}/**", "!**/node_modules/**"],
+			"presentation": {
+				"hidden": false,
+				"group": "cli",
+				"order": 3
+			}
 		}
 	]
 }

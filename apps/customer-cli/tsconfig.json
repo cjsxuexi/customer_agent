@@ -1,0 +1,17 @@
+{
+	"extends": "@roo-code/config-typescript/base.json",
+	"compilerOptions": {
+		"types": ["vitest/globals"],
+		"sourceMap": true,
+		"outDir": "./dist",
+		"target": "ES2023",
+		"jsx": "react-jsx",
+		"jsxImportSource": "react",
+		"baseUrl": ".",
+		"paths": {
+			"@/*": ["src/*"]
+		}
+	},
+	"include": ["src", "*.config.ts"],
+	"exclude": ["node_modules"]
+}

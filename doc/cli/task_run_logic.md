@@ -103,23 +103,25 @@
 **文件位置**: `apps/cli/src/commands/cli/run.ts`
 
 **核心逻辑**:
+
 ```typescript
 // 命令行参数解析完成后，根据执行模式选择不同路径
 if (useStdinPromptStream) {
-    // 流式输入模式
-    await runStdinStreamMode({ host, jsonEmitter, setStreamRequestId })
+	// 流式输入模式
+	await runStdinStreamMode({ host, jsonEmitter, setStreamRequestId })
 } else {
-    if (isResumeRequested) {
-        // 恢复已有任务
-        await host.resumeTask(resolvedResumeSessionId!)
-    } else {
-        // 创建新任务 - 核心调用点
-        await host.runTask(prompt!, requestedCreateSessionId)
-    }
+	if (isResumeRequested) {
+		// 恢复已有任务
+		await host.resumeTask(resolvedResumeSessionId!)
+	} else {
+		// 创建新任务 - 核心调用点
+		await host.runTask(prompt!, requestedCreateSessionId)
+	}
 }
 ```
 
 **说明**:
+
 - `prompt!`: 用户输入的任务提示词
 - `requestedCreateSessionId`: 可选的任务ID，用于指定任务会话
 - `host`: ExtensionHost 实例，负责与扩展通信
@@ -131,6 +133,7 @@ if (useStdinPromptStream) {
 **文件位置**: `apps/cli/src/agent/extension-host.ts`
 
 **核心代码**:
+
 ```typescript
 public async runTask(
     prompt: string,
@@ -146,13 +149,14 @@ public async runTask(
         taskConfiguration: configuration,
         ...(images !== undefined ? { images } : {}),
     })
-    
+
     // 2. 等待任务完成
     return this.waitForTaskCompletion()
 }
 ```
 
 **说明**:
+
 - 将用户输入封装为 `WebviewMessage` 类型消息
 - 消息类型为 `"newTask"`，这是扩展约定的消息类型
 - 调用 `waitForTaskCompletion()` 进入等待状态
@@ -164,6 +168,7 @@ public async runTask(
 **文件位置**: `apps/cli/src/agent/extension-host.ts`
 
 **核心代码**:
+
 ```typescript
 public sendToExtension(message: WebviewMessage): void {
     // 检查扩展是否就绪
@@ -176,6 +181,7 @@ public sendToExtension(message: WebviewMessage): void {
 ```
 
 **说明**:
+
 - 通过 EventEmitter 模式将消息发送给扩展
 - 扩展侧通过监听 `webviewMessage` 事件接收消息
 
@@ -186,12 +192,13 @@ public sendToExtension(message: WebviewMessage): void {
 **文件位置**: `src/core/webview/webviewMessageHandler.ts`
 
 **核心代码**:
+
 ```typescript
 case "newTask":
     // 初始化新的 Cline 实例，确保旧的异步操作不会影响新任务
     try {
         const resolved = await resolveIncomingImages({ text: message.text, images: message.images })
-        
+
         // 调用 ClineProvider 创建任务
         await provider.createTask(
             resolved.text,
@@ -200,7 +207,7 @@ case "newTask":
             { taskId: message.taskId },
             message.taskConfiguration,
         )
-        
+
         // 通知 UI 重置
         await provider.postMessageToWebview({ type: "invoke", invoke: "newChat" })
     } catch (error) {
@@ -213,6 +220,7 @@ case "newTask":
 ```
 
 **说明**:
+
 - 解析传入的图片数据
 - 调用 `provider.createTask()` 创建实际任务
 - 错误处理：失败时重置 UI 并显示错误
@@ -224,6 +232,7 @@ case "newTask":
 **文件位置**: `src/core/webview/ClineProvider.ts`
 
 **核心代码**:
+
 ```typescript
 public async createTask(
     text?: string,
@@ -284,6 +293,7 @@ public async createTask(
 ```
 
 **说明**:
+
 - 配置应用：将 CLI 传入的配置应用到扩展状态
 - 单任务约束：确保同时只有一个顶层任务在运行
 - 白名单检查：验证 API 配置是否符合组织策略
@@ -297,6 +307,7 @@ public async createTask(
 **文件位置**: `src/core/task/Task.ts`
 
 **核心代码**:
+
 ```typescript
 public start(): void {
     if (this._started) {
@@ -328,7 +339,7 @@ private async startTask(task?: string, images?: string[]): Promise<void> {
         if (enabledToolCount > MAX_MCP_TOOLS_THRESHOLD) {
             await this.say("too_many_tools_warning", ...)
         }
-        
+
         this.isInitialized = true
 
         // 5. 构造图片块
@@ -355,6 +366,7 @@ private async startTask(task?: string, images?: string[]): Promise<void> {
 ```
 
 **说明**:
+
 - 重置状态：清空历史消息，确保新任务干净启动
 - 初始化检查：检查 MCP 工具数量，过多时发出警告
 - 启动循环：调用 `initiateTaskLoop` 进入核心处理循环
@@ -366,6 +378,7 @@ private async startTask(task?: string, images?: string[]): Promise<void> {
 **文件位置**: `src/core/task/Task.ts`
 
 **核心代码**:
+
 ```typescript
 private async initiateTaskLoop(userContent: Anthropic.Messages.ContentBlockParam[]): Promise<void> {
     // 1. 启动检查点服务（后台初始化）
@@ -394,6 +407,7 @@ private async initiateTaskLoop(userContent: Anthropic.Messages.ContentBlockParam
 ```
 
 **说明**:
+
 - 检查点服务：用于代码版本控制，在后台初始化
 - 事件触发：通知监听者任务已开始
 - 主循环：持续调用 `recursivelyMakeClineRequests` 处理请求
@@ -406,6 +420,7 @@ private async initiateTaskLoop(userContent: Anthropic.Messages.ContentBlockParam
 **文件位置**: `src/core/task/Task.ts`
 
 **核心代码**:
+
 ```typescript
 public async recursivelyMakeClineRequests(
     userContent: Anthropic.Messages.ContentBlockParam[],
@@ -442,7 +457,7 @@ public async recursivelyMakeClineRequests(
                 "mistake_limit_reached",
                 t("common:errors.mistake_limit_guidance"),
             )
-            
+
             if (response === "messageResponse") {
                 // 添加用户反馈到上下文
                 currentUserContent.push(...)
@@ -468,6 +483,7 @@ public async recursivelyMakeClineRequests(
 ```
 
 **说明**:
+
 - 栈结构：使用栈管理递归状态，支持重试和恢复
 - 错误处理：监控连续错误，超过限制时询问用户
 - API 调用：构建完整上下文，调用 LLM API
@@ -481,6 +497,7 @@ public async recursivelyMakeClineRequests(
 **文件位置**: `apps/cli/src/agent/message-processor.ts`
 
 **核心代码**:
+
 ```typescript
 private emitTransitionEvents(previousState: AgentStateInfo, currentState: AgentStateInfo): void {
     // ... 其他事件检测
@@ -493,7 +510,7 @@ private emitTransitionEvents(previousState: AgentStateInfo, currentState: AgentS
         if (this.options.debug) {
             debugLog("[MessageProcessor] EMIT taskCompleted", { success: completedSuccessfully })
         }
-        
+
         const completedEvent: TaskCompletedEvent = {
             success: completedSuccessfully,
             stateInfo: currentState,
@@ -505,16 +522,18 @@ private emitTransitionEvents(previousState: AgentStateInfo, currentState: AgentS
 ```
 
 **完成检测逻辑** (events.ts):
+
 ```typescript
 export function taskCompleted(previous: AgentStateInfo, current: AgentStateInfo): boolean {
-    const completionAsks = ["completion_result", "resume_completed_task"]
-    const wasNotComplete = !previous.currentAsk || !completionAsks.includes(previous.currentAsk)
-    const isNowComplete = current.currentAsk !== undefined && completionAsks.includes(current.currentAsk)
-    return wasNotComplete && isNowComplete
+	const completionAsks = ["completion_result", "resume_completed_task"]
+	const wasNotComplete = !previous.currentAsk || !completionAsks.includes(previous.currentAsk)
+	const isNowComplete = current.currentAsk !== undefined && completionAsks.includes(current.currentAsk)
+	return wasNotComplete && isNowComplete
 }
 ```
 
 **说明**:
+
 - 状态比较：通过比较前后状态检测任务完成
 - 完成标志：`completion_result` 或 `resume_completed_task` 类型的 ask 消息
 - 事件触发：触发 `taskCompleted` 事件通知监听者
@@ -526,6 +545,7 @@ export function taskCompleted(previous: AgentStateInfo, current: AgentStateInfo)
 **文件位置**: `apps/cli/src/agent/extension-host.ts`
 
 **核心代码**:
+
 ```typescript
 private waitForTaskCompletion(): Promise<void> {
     return new Promise((resolve, reject) => {
@@ -570,6 +590,7 @@ private waitForTaskCompletion(): Promise<void> {
 ```
 
 **说明**:
+
 - Promise 模式：将事件监听封装为 Promise
 - 完成处理：收到 `taskCompleted` 事件时 resolve
 - 错误处理：收到 `error` 事件时 reject
@@ -641,15 +662,15 @@ private waitForTaskCompletion(): Promise<void> {
 
 ## 四、关键组件职责
 
-| 组件 | 文件位置 | 核心职责 |
-|------|----------|----------|
-| CLI Entry | `apps/cli/src/commands/cli/run.ts` | 解析参数、初始化 Host、启动任务 |
-| ExtensionHost | `apps/cli/src/agent/extension-host.ts` | 管理扩展生命周期、消息中转、等待完成 |
-| ExtensionClient | `apps/cli/src/agent/extension-client.ts` | 状态管理、事件订阅、消息发送 |
+| 组件             | 文件位置                                  | 核心职责                             |
+| ---------------- | ----------------------------------------- | ------------------------------------ |
+| CLI Entry        | `apps/cli/src/commands/cli/run.ts`        | 解析参数、初始化 Host、启动任务      |
+| ExtensionHost    | `apps/cli/src/agent/extension-host.ts`    | 管理扩展生命周期、消息中转、等待完成 |
+| ExtensionClient  | `apps/cli/src/agent/extension-client.ts`  | 状态管理、事件订阅、消息发送         |
 | MessageProcessor | `apps/cli/src/agent/message-processor.ts` | 处理扩展消息、检测状态变化、触发事件 |
-| StateStore | `apps/cli/src/agent/state-store.ts` | 维护消息历史、计算代理状态 |
-| ClineProvider | `src/core/webview/ClineProvider.ts` | 扩展侧任务管理、状态持久化 |
-| Task | `src/core/task/Task.ts` | 核心任务逻辑、API 调用、工具执行 |
+| StateStore       | `apps/cli/src/agent/state-store.ts`       | 维护消息历史、计算代理状态           |
+| ClineProvider    | `src/core/webview/ClineProvider.ts`       | 扩展侧任务管理、状态持久化           |
+| Task             | `src/core/task/Task.ts`                   | 核心任务逻辑、API 调用、工具执行     |
 
 ## 五、任务完成检测机制
 
@@ -657,27 +678,30 @@ private waitForTaskCompletion(): Promise<void> {
 
 1. **触发条件**: 当 `MessageProcessor` 检测到状态变化时
 2. **检测逻辑**: 比较前后状态的 `currentAsk` 字段
-3. **完成标志**: 
-   - `completion_result`: 正常完成
-   - `resume_completed_task`: 恢复已完成任务
-4. **事件传播**: 
-   - `MessageProcessor` → `taskCompleted` 事件
-   - `ExtensionClient` 监听并转发
-   - `ExtensionHost` 的 `waitForTaskCompletion`  resolve
+3. **完成标志**:
+    - `completion_result`: 正常完成
+    - `resume_completed_task`: 恢复已完成任务
+4. **事件传播**:
+    - `MessageProcessor` → `taskCompleted` 事件
+    - `ExtensionClient` 监听并转发
+    - `ExtensionHost` 的 `waitForTaskCompletion` resolve
 
 ## 六、错误处理机制
 
-1. **API 错误**: 
-   - 默认：自动重试
-   - `exitOnError` 模式：立即退出
+1. **API 错误**:
+
+    - 默认：自动重试
+    - `exitOnError` 模式：立即退出
 
 2. **连续错误**:
-   - 达到 `consecutiveMistakeLimit` 时询问用户
-   - 记录遥测数据
+
+    - 达到 `consecutiveMistakeLimit` 时询问用户
+    - 记录遥测数据
 
 3. **任务中止**:
-   - 用户取消：`abortReason = "user_cancelled"`
-   - 任务放弃：`abandoned = true`
+
+    - 用户取消：`abortReason = "user_cancelled"`
+    - 任务放弃：`abandoned = true`
 
 4. **Promise 清理**:
-   - `waitForTaskCompletion` 使用 `cleanup()` 确保事件监听被移除
+    - `waitForTaskCompletion` 使用 `cleanup()` 确保事件监听被移除

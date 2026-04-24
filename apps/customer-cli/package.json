@@ -1,0 +1,43 @@
+{
+	"name": "@roo-code/customer-cli",
+	"version": "0.1.0",
+	"description": "Customer CLI - A Claude Code-like CLI tool for AI-assisted coding",
+	"private": true,
+	"type": "module",
+	"main": "dist/index.js",
+	"bin": {
+		"ccode": "dist/index.js"
+	},
+	"scripts": {
+		"format": "prettier --write 'src/**/*.ts'",
+		"lint": "eslint src --ext .ts --max-warnings=0",
+		"check-types": "tsc --noEmit",
+		"test": "vitest run",
+		"build": "tsup",
+		"dev": "tsx src/index.ts",
+		"clean": "rimraf dist .turbo"
+	},
+	"dependencies": {
+		"@anthropic-ai/sdk": "^0.39.0",
+		"@inkjs/ui": "^2.0.0",
+		"@roo-code/core": "workspace:^",
+		"@roo-code/types": "workspace:^",
+		"commander": "^12.1.0",
+		"ink": "^6.6.0",
+		"react": "^19.1.0",
+		"zustand": "^5.0.0",
+		"chalk": "^5.4.1",
+		"ora": "^8.2.0"
+	},
+	"devDependencies": {
+		"@roo-code/config-eslint": "workspace:^",
+		"@roo-code/config-typescript": "workspace:^",
+		"@types/node": "^24.1.0",
+		"@types/react": "^19.1.6",
+		"ink-testing-library": "^4.0.0",
+		"rimraf": "^6.0.1",
+		"tsup": "^8.4.0",
+		"tsx": "^4.19.3",
+		"vitest": "^3.2.3"
+	}
+}

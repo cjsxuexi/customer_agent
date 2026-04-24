@@ -21,6 +21,7 @@
 		"clean": "rimraf dist .turbo"
 	},
 	"dependencies": {
+		"@anthropic-ai/sdk": "^0.39.0",
 		"@inkjs/ui": "^2.0.0",
 		"@roo-code/core": "workspace:^",
 		"@roo-code/types": "workspace:^",
@@ -35,6 +36,7 @@
 		"p-wait-for": "^5.0.2",
 		"react": "^19.1.0",
 		"superjson": "^2.2.6",
+		"tiktoken": "^1.0.21",
 		"zustand": "^5.0.0"
 	},
 	"devDependencies": {

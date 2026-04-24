@@ -10,19 +10,19 @@ Roo Code 是一个 AI 驱动的开发助手，作为 VS Code 扩展运行，提�
 
 ## 技术栈
 
-| 类别 | 技术 |
-|------|------|
-| **语言** | TypeScript 5.8.3 |
-| **运行时** | Node.js 20.19.2 |
-| **包管理** | pnpm 10.8.1 |
-| **构建** | Turbo, esbuild, tsup |
-| **前端** | React 18 |
-| **UI 组件** | Radix UI |
-| **状态管理** | Zustand |
-| **测试** | Vitest |
-| **容器** | Docker |
-| **数据库** | PostgreSQL (Evals) |
-| **缓存** | Redis (Evals) |
+| 类别         | 技术                 |
+| ------------ | -------------------- |
+| **语言**     | TypeScript 5.8.3     |
+| **运行时**   | Node.js 20.19.2      |
+| **包管理**   | pnpm 10.8.1          |
+| **构建**     | Turbo, esbuild, tsup |
+| **前端**     | React 18             |
+| **UI 组件**  | Radix UI             |
+| **状态管理** | Zustand              |
+| **测试**     | Vitest               |
+| **容器**     | Docker               |
+| **数据库**   | PostgreSQL (Evals)   |
+| **缓存**     | Redis (Evals)        |
 
 ## 项目结构
 
@@ -96,8 +96,8 @@ pnpm clean
 
 Roo Code 采用**分层 + 模块化**架构，关键设计原则：
 
-1. **平台无关层** (packages/*)：可在不同平台复用
-2. **平台相关层** (src/*)：依赖 VS Code API
+1. **平台无关层** (packages/\*)：可在不同平台复用
+2. **平台相关层** (src/\*)：依赖 VS Code API
 3. **依赖单向**：外层可依赖内层，内层不依赖外层
 
 ### 整体架构
@@ -186,6 +186,7 @@ packages/core/src/
 ```
 
 **设计模式**：
+
 - **CustomToolRegistry**: 插件化架构，esbuild 动态编译
 - **WorktreeService**: 平台无关服务，纯异步 API
 
@@ -201,6 +202,7 @@ packages/types/src/
 ```
 
 **设计特点**：
+
 - Zod schema 集成：运行时类型验证
 - Provider 模式：统一 AI 提供商接口
 
@@ -214,6 +216,7 @@ packages/types/src/
 ```
 
 **通信机制**：
+
 - 传输层：Unix Socket / Windows Named Pipe
 - 协议：JSON + Zod Schema 验证
 - 消息类型：Connect, Ack, TaskEvent, TaskCommand
@@ -225,12 +228,14 @@ packages/types/src/
 扩展的核心代码，负责与 VS Code 集成。
 
 #### 1.1 激活层 (activate/)
+
 - **index.ts**: 扩展入口点
 - **registerCommands.ts**: 注册命令
 - **registerCodeActions.ts**: 注册代码操作
 - **CodeActionProvider.ts**: 代码操作提供器
 
 #### 1.2 API 层 (api/)
+
 AI 提供商的统一接口：
 
 ```
@@ -253,6 +258,7 @@ api/
 ```
 
 支持的 AI 提供商：
+
 - Anthropic (Claude)
 - OpenAI (GPT-4, Codex, GPT-5.4, GPT-5.3)
 - Google (Gemini, Vertex AI)
@@ -297,6 +303,7 @@ core/
 ```
 
 **Task 类关键特性**：
+
 - EventEmitter 模式：事件驱动通信
 - 异步初始化：模式、API 配置异步加载
 - 嵌套任务：支持子任务创建
@@ -306,14 +313,18 @@ core/
 ### 2. 共享包 (packages/)
 
 #### 2.1 @roo-code/core
+
 核心共享逻辑：
+
 - 自定义工具注册表
 - 消息工具函数
 - 任务历史管理
 - Worktree 服务
 
 #### 2.2 @roo-code/types
+
 类型定义包：
+
 - API 类型
 - CLI 类型
 - 云服务类型
@@ -323,20 +334,26 @@ core/
 - 工具类型
 
 #### 2.3 @roo-code/ipc
+
 进程间通信：
+
 - IPC 客户端
 - IPC 服务端
 - Unix Socket 通信
 
 #### 2.4 @roo-code/cloud
+
 云服务集成：
+
 - 认证服务
 - 设置同步
 - 分享功能
 - 遥测客户端
 
 #### 2.5 @roo-code/evals
+
 评估系统：
+
 - 分布式评估平台
 - Docker 容器化执行
 - 多语言支持 (Go, Java, JS, Python, Rust)
@@ -370,6 +387,7 @@ cli/src/
 ```
 
 **架构特点**：
+
 - 跨平台兼容：通过 `@roo-code/vscode-shim`
 - TUI 界面：Ink (React for CLI)
 - 状态管理：Zustand
@@ -419,16 +437,16 @@ webview-ui/
 
 ## 关键设计模式
 
-| 模式 | 应用位置 | 说明 |
-|------|----------|------|
-| **Observer** | Task extends EventEmitter | 事件驱动通信 |
-| **Registry** | CustomToolRegistry | 动态工具注册 |
-| **Factory** | build-tools.ts | 工具工厂方法 |
-| **Proxy** | ContextProxy | 状态代理模式 |
-| **Repository** | TaskHistoryStore | 数据持久化抽象 |
-| **Strategy** | DiffStrategy | 差异化算法 |
-| **Adapter** | API Providers | 多提供商适配 |
-| **Singleton** | worktreeService | 全局单例 |
+| 模式           | 应用位置                  | 说明           |
+| -------------- | ------------------------- | -------------- |
+| **Observer**   | Task extends EventEmitter | 事件驱动通信   |
+| **Registry**   | CustomToolRegistry        | 动态工具注册   |
+| **Factory**    | build-tools.ts            | 工具工厂方法   |
+| **Proxy**      | ContextProxy              | 状态代理模式   |
+| **Repository** | TaskHistoryStore          | 数据持久化抽象 |
+| **Strategy**   | DiffStrategy              | 差异化算法     |
+| **Adapter**    | API Providers             | 多提供商适配   |
+| **Singleton**  | worktreeService           | 全局单例       |
 
 ## 核心概念
 
@@ -436,13 +454,13 @@ webview-ui/
 
 Roo Code 支持多种工作模式：
 
-| 模式 | 用途 |
-|------|------|
-| **Code** | 日常编码、编辑、文件操作 |
+| 模式          | 用途                         |
+| ------------- | ---------------------------- |
+| **Code**      | 日常编码、编辑、文件操作     |
 | **Architect** | 系统规划、规格说明、迁移设计 |
-| **Ask** | 快速问答、解释、文档 |
-| **Debug** | 问题追踪、日志添加、根因分析 |
-| **Custom** | 自定义模式 |
+| **Ask**       | 快速问答、解释、文档         |
+| **Debug**     | 问题追踪、日志添加、根因分析 |
+| **Custom**    | 自定义模式                   |
 
 ### 2. 工具系统 (Tools)
 
@@ -450,41 +468,41 @@ AI Agent 可使用的工具：
 
 ```typescript
 // 文件操作
-read_file          // 读取文件
-write_to_file      // 写入文件
-edit_file          // 编辑文件
-apply_diff         // 应用差异
-search_files       // 搜索文件
-list_files         // 列出文件
+read_file // 读取文件
+write_to_file // 写入文件
+edit_file // 编辑文件
+apply_diff // 应用差异
+search_files // 搜索文件
+list_files // 列出文件
 
 // 命令执行
-execute_command    // 执行终端命令
+execute_command // 执行终端命令
 read_command_output // 读取命令输出
 
 // 代码搜索
-codebase_search    // 代码库搜索
+codebase_search // 代码库搜索
 
 // 任务管理
-new_task           // 创建新任务
+new_task // 创建新任务
 attempt_completion // 完成任务
 ask_followup_question // 询问问题
 
 // 其他
-use_mcp_tool       // 使用 MCP 工具
-switch_mode        // 切换模式
-update_todo_list   // 更新待办列表
+use_mcp_tool // 使用 MCP 工具
+switch_mode // 切换模式
+update_todo_list // 更新待办列表
 ```
 
 ### 3. 消息系统
 
 ```typescript
 interface ClineMessage {
-  ts: number           // 时间戳
-  type: "ask" | "say" // 消息类型
-  ask?: ClineAsk      // 询问类型
-  say?: ClineSay      // 通知类型
-  text?: string       // 内容
-  partial?: boolean   // 是否流式传输中
+	ts: number // 时间戳
+	type: "ask" | "say" // 消息类型
+	ask?: ClineAsk // 询问类型
+	say?: ClineSay // 通知类型
+	text?: string // 内容
+	partial?: boolean // 是否流式传输中
 }
 ```
 
@@ -499,11 +517,13 @@ interface ClineMessage {
 ### 本地开发设置
 
 1. **Clone** the repo:
+
 ```sh
 git clone https://github.com/RooCodeInc/Roo-Code.git
 ```
 
 2. **Install dependencies**:
+
 ```sh
 pnpm install
 ```
@@ -532,20 +552,20 @@ Press `F5` (or go to **Run** → **Start Debugging**) in VSCode.
 
 ## 关键代码位置
 
-| 功能 | 文件路径 |
-|------|----------|
-| 扩展入口 | `src/activate/index.ts` |
-| 任务核心类 | `src/core/task/Task.ts` |
-| Webview 消息处理 | `src/core/webview/webviewMessageHandler.ts` |
-| AI 提供商基类 | `src/api/providers/base-provider.ts` |
-| 上下文代理 | `src/core/config/ContextProxy.ts` |
-| 自动批准处理 | `src/core/auto-approval/AutoApprovalHandler.ts` |
-| 工具执行 | `src/core/tools/` |
-| 提示词管理 | `src/core/prompts/` |
-| 类型定义 | `packages/types/src/` |
-| 自定义工具注册 | `packages/core/src/custom-tools/custom-tool-registry.ts` |
-| Worktree 服务 | `packages/core/src/worktree/worktree-service.ts` |
-| IPC 通信 | `packages/ipc/src/` |
+| 功能             | 文件路径                                                 |
+| ---------------- | -------------------------------------------------------- |
+| 扩展入口         | `src/activate/index.ts`                                  |
+| 任务核心类       | `src/core/task/Task.ts`                                  |
+| Webview 消息处理 | `src/core/webview/webviewMessageHandler.ts`              |
+| AI 提供商基类    | `src/api/providers/base-provider.ts`                     |
+| 上下文代理       | `src/core/config/ContextProxy.ts`                        |
+| 自动批准处理     | `src/core/auto-approval/AutoApprovalHandler.ts`          |
+| 工具执行         | `src/core/tools/`                                        |
+| 提示词管理       | `src/core/prompts/`                                      |
+| 类型定义         | `packages/types/src/`                                    |
+| 自定义工具注册   | `packages/core/src/custom-tools/custom-tool-registry.ts` |
+| Worktree 服务    | `packages/core/src/worktree/worktree-service.ts`         |
+| IPC 通信         | `packages/ipc/src/`                                      |
 
 ## 重要开发规则
 
@@ -562,9 +582,9 @@ When working on `SettingsView`, inputs must bind to the local `cachedState`, NOT
 ## 文档
 
 - [ARCHITECTURE.md](doc/ARCHITECTURE.md) - 系统架构详细说明
-- [task_context_handling.md](doc/task_context_handling.md) - Task 上下文处理逻辑
-- [task_run_logic.md](doc/task_run_logic.md) - Task 执行逻辑
-- [CLI_EXECUTION_FLOW.md](doc/CLI_EXECUTION_FLOW.md) - CLI 执行流程
+- [task_context_handling.md](doc/cli/task_context_handling.md) - Task 上下文处理逻辑
+- [task_run_logic.md](doc/cli/task_run_logic.md) - Task 执行逻辑
+- [CLI_EXECUTION_FLOW.md](doc/cli/CLI_EXECUTION_FLOW.md) - CLI 执行流程
 
 ## 资源
 
